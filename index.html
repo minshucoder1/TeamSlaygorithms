@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B.Tech CSE Semester 1 - TeamSlaygorithms</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        gray: {
+                            850: '#1f2937',
+                            900: '#111827',
+                            950: '#0B0C10', // Deep black-ish background
+                        },
+                        red: {
+                            500: '#ef4444',
+                            600: '#dc2626',
+                            900: '#7f1d1d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #0B0C10; color: #e5e7eb; overflow-x: hidden; }
+        
+        /* Background Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #111827 0%, #0B0C10 100%);
+        }
+
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 400px; 
+            margin: 0 auto; 
+            height: 300px; 
+            max-height: 300px;
+        }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(220, 38, 38, 0.1), 0 4px 6px -2px rgba(220, 38, 38, 0.05); border-color: #dc2626; }
+        .transition-all-300 { transition: all 0.3s ease-in-out; }
+        .formula-card { border-left: 4px solid; }
+        .sub-q-card { height: 100%; display: flex; flex-direction: column; }
+        .sub-q-content { flex-grow: 1; overflow-y: auto; max-height: 200px; }
+        
+        /* Dark Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #111827; }
+        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ef4444; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <canvas id="bg-canvas"></canvas>
+
+    <nav class="bg-gray-900/90 backdrop-blur-md border-b border-gray-800 sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="app.renderHome()">
+                <div class="w-8 h-8 bg-red-600 rounded-lg flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-red-900/50">MP</div>
+                <span class="text-xl font-bold tracking-tight text-white">Team<span class="text-red-500">Slaygorithms</span></span>
+            </div>
+            <div class="hidden md:flex space-x-6">
+                <button onclick="app.renderHome()" class="text-gray-400 hover:text-red-500 font-medium transition-colors">Dashboard</button>
+                <button onclick="window.print()" class="text-gray-400 hover:text-red-500 font-medium transition-colors">Print Guide</button>
+            </div>
+        </div>
+    </nav>
+
+    <main id="app-root" class="flex-grow container mx-auto px-4 py-8 relative z-10">
+        </main>
+
+    <footer class="bg-gray-900/90 backdrop-blur-md border-t border-gray-800 mt-auto relative z-10">
+        <div class="container mx-auto px-4 py-6 text-center text-gray-500 text-sm">
+            <p class="mb-2">Based on VMSB Uttarakhand Technical University Syllabus (2022-23 onwards).</p>
+            <p class="font-medium text-gray-400 mb-2">&copy; TeamSlaygorithms</p>
+            <div class="flex items-center justify-center space-x-2 text-gray-400">
+                <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                </svg>
+                <span class="hover:text-red-400 transition-colors cursor-pointer"><a href="tel:+91 9122787951">Click here to call us</a>
+</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- Data Source ---
+        const studyData = {
+            math: {
+                id: 'math',
+                title: 'Introduction to Engg. Mathematics (AHT-003)',
+                color: 'blue',
+                icon: '∫',
+                description: 'Calculus I, II, III, Vector Calculus, and Matrices.',
+                formulas: [
+                    // Unit 1: Calculus I
+                    { title: 'Leibnitz Theorem', content: '(uv)ₙ = ⁿC₀ uₙv + ⁿC₁ uₙ₋₁v₁ + ... + ⁿCᵣ uₙ₋ᵣvᵣ + ... + uvₙ' },
+                    { title: 'Rolle\'s Theorem', content: 'f(b)=f(a) ⇒ ∃ c ∈ (a,b) s.t. f\'(c) = 0' },
+                    { title: 'Lagrange\'s MVT', content: 'f(b) - f(a) = (b-a) f\'(c)' },
+                    { title: 'Maclaurin Series', content: 'y = y(0) + x y\'(0) + (x²/2!) y\'\'(0) + ...' },
+                    { title: 'Euler\'s Theorem', content: 'x(∂u/∂x) + y(∂u/∂y) = nu (for deg n)' },
+                    { title: 'Max/Min Condition', content: 'rt - s² > 0. If r < 0 (Max), r > 0 (Min)' },
+                    
+                    // Unit 2: Calculus II
+                    { title: 'Beta Function', content: 'B(m,n) = ∫₀¹ xᵐ⁻¹(1-x)ⁿ⁻¹ dx' },
+                    { title: 'Gamma Function', content: 'Γ(n) = ∫₀∞ e⁻ˣ xⁿ⁻¹ dx' },
+                    { title: 'Beta-Gamma Relation', content: 'B(m,n) = [Γ(m)Γ(n)] / Γ(m+n)' },
+                    { title: 'Dirichlet\'s Integral', content: '∫∫∫ xˡ⁻¹yᵐ⁻¹zⁿ⁻¹ dxdydz = [Γ(l)Γ(m)Γ(n)] / Γ(l+m+n+1)' },
+                    
+                    // Unit 3: Calculus III
+                    { title: 'Jacobian J', content: 'J = ∂(u,v) / ∂(x,y) = | uₓ  uᵧ | / | vₓ  vᵧ |' },
+                    { title: 'Jacobian Chain Rule', content: 'J(u,v)/J(x,y) × J(x,y)/J(r,s) = J(u,v)/J(r,s)' },
+                    { title: 'Volume of Revolution', content: 'V = ∫ₐᵇ πy² dx (about x-axis)' },
+                    { title: 'Surface of Revolution', content: 'S = ∫ₐᵇ 2πy ds (about x-axis)' },
+                    
+                    // Unit 4: Vector Calculus
+                    { title: 'Gradient', content: '∇φ = i(∂φ/∂x) + j(∂φ/∂y) + k(∂φ/∂z)' },
+                    { title: 'Divergence', content: '∇ • F = ∂F₁/∂x + ∂F₂/∂y + ∂F₃/∂z' },
+                    { title: 'Curl', content: '∇ × F (Determinant of i,j,k; ∂/∂x...; F₁,F₂,F₃)' },
+                    { title: 'Green\'s Theorem', content: '∫(Mdx + Ndy) = ∫∫(∂N/∂x - ∂M/∂y) dxdy' },
+                    { title: 'Stokes\' Theorem', content: '∫ F•dr = ∫∫ (∇×F)•n dS' },
+                    { title: 'Gauss Divergence', content: '∫∫ F•n dS = ∫∫∫ (∇•F) dV' },
+                    
+                    // Unit 5: Matrices
+                    { title: 'Characteristic Eq', content: '|A - λI| = 0' },
+                    { title: 'Cayley-Hamilton', content: 'Aⁿ + c₁Aⁿ⁻¹ + ... + cₙI = 0' },
+                    { title: 'Eigenvalues Sum', content: 'Σλ = Trace(A)' },
+                    { title: 'Eigenvalues Product', content: 'Πλ = Determinant(A)' }
+                ],
+                modules: [
+                   { 
+                        name: 'Calculus I', 
+                        topics: 'Limit, continuity, Rolle’s theorem, Mean-value theorems, Maclaurin’s series, Taylor’s series, Partial differentiation, Maxima & minima, Lagrange multipliers',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "1. Rolle's Theorem Verification", type: "Problem", content: "Verify Rolle's Theorem for f(x) = x(x+3)e^(x/2) in the closed interval [-3, 0]." },
+                            { q: "2. Maxima and Minima", type: "Problem", content: "Discuss the maximum and minimum of the function u = xy + (a^3/x) + (a^3/y)." },
+                            { q: "3. Lagrange's Multipliers (Volume)", type: "Problem", content: "Use the method of Lagrange's multipliers to find the volume of the largest rectangular parallelepiped that can be inscribed in the ellipsoid (x^2/a^2) + (y^2/b^2) + (z^2/c^2) = 1." },
+                            { q: "4. Rolle's Theorem (Log function)", type: "Problem", content: "Verify Rolle's Theorem for the function f(x) = log[(x^2 + ab) / (x(a+b))] in the closed interval [a, b]." },
+                            { q: "5. Lagrange's Mean Value Theorem", type: "Problem", content: "Discuss the applicability of Lagrange's Mean Value Theorem for the function f(x) = { 2+x^2 if x <= 1; 3x if x > 1 } on [-1, 2]." },
+                            { q: "6. Partial Differentiation", type: "Problem", content: "If x^x y^y z^z = c, show that at x = y = z, (∂^2 z / ∂x ∂y) = -(x log(ex))^-1." },
+                            { q: "7. Minimum Value (Constrained)", type: "Problem", content: "Find the minimum value of x^2 + y^2 + z^2, given that ax + by + cz = p." },
+                            { q: "8. Taylor Series Expansion", type: "Problem", content: "Find the first six terms of the expansion of the function e^x log(1+y) in a Taylor series in the neighbourhood of the point (0, 0)." },
+                            { q: "9. Taylor's Series (Sine)", type: "Problem", content: "Expand sin(x) in powers of (x - π/2). Hence find the value of sin(91°). Given 1° = 0.0174 radian." },
+                            { q: "10. Rolle's Theorem Verification", type: "Problem", content: "Verify Rolle's Theorem for f(x) = x^2 - x - 12 in [-3, 4]." },
+                            { q: "11. Taylor's Theorem (Polynomial)", type: "Problem", content: "Express the polynomial f(x) = 2x^3 + 7x^2 + x - 1 in powers of (x - 2) using Taylor's theorem for one variable." },
+                            { q: "12. Lagrange's Multipliers (Repeated)", type: "Problem", content: "Use the method of Lagrange's multipliers to find the volume of the largest rectangular parallelepiped that can be inscribed in an ellipsoid (x^2/a^2) + (y^2/b^2) + (z^2/c^2) = 1." },
+                            { q: "13. Partial Differential Equation", type: "Problem", content: "If u = log(x^3 + y^3 + z^3 - 3xyz), show that (∂/∂x + ∂/∂y + ∂/∂z)^2 u = -9 / (x+y+z)^2." },
+                            { q: "14. Maxima and Minima", type: "Problem", content: "Examine f(x, y) = x^3 + y^3 - 3axy for maximum and minimum values." },
+                            { q: "15. State and Prove LMVT", type: "Derivation", content: "State and prove Lagrange's Mean Value Theorem." },
+                            { q: "16. State and Prove Maclaurin's", type: "Derivation", content: "State and prove Maclaurin's theorem for one variable." },
+                            { q: "17. Continuity and Differentiability", type: "Theory", content: "Show that the function f(x) = { x sin(1/x) if x != 0; 0 if x = 0 } is continuous but not differentiable at x = 0." },
+                            { q: "18. Find 'c' in LMVT", type: "Problem", content: "State Lagrange's mean value theorem. Find the value of c by Lagrange's mean value theorem where f(x) = 2x^2 + 3x + 4 in [1, 2]." },
+                            { q: "19. Taylor's Theorem (Two Variables)", type: "Problem", content: "State Taylor's theorem in two variables. Expand e^x (check context, likely e^x cos y or similar) in powers of x and y at x=0, y=0 as far as terms of third degree." },
+                            { q: "20. Partial Derivatives Relations", type: "Problem", content: "(i) If u = log(x^3 + y^3 + z^3 - 3xyz), show ∂u/∂x + ∂u/∂y + ∂u/∂z = 3/(x+y+z).<br>(ii) Show (∂/∂x + ∂/∂y + ∂/∂z)^2 u = -9/(x+y+z)^2." }
+                        ]
+                    },
+                   { 
+                        name: 'Calculus II', 
+                        topics: 'Definite integral, Curve tracing, Multiple integrals, Double & triple integral, Change order, Beta & Gamma functions',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "1. Evaluate Integrals (Basic)", type: "Problem", content: "(i) ∫(1 to log8) ∫(0 to log y) e^(x+y) dx dy<br>(ii) ∫(0 to π) ∫(0 to a(1-cosθ)) r² sinθ dr dθ<br>(iii) ∫(0 to π/4) ∫(0 to √(cos2θ)) r/(1+r²)² dr dθ<br>(iv) ∫(0 to log2) ∫(0 to x) ∫(0 to x+y) e^(x+y+z) dx dy dz" },
+                            { q: "2. Change to Polar Coordinates", type: "Problem", content: "(i) ∫(0 to 2) ∫(0 to √(2x-x²)) x/√(x²+y²) dx dy<br>(ii) ∫(0 to ∞) ∫(0 to ∞) e^-(x²+y²) dx dy. Hence show ∫(0 to ∞) e^-x² dx = √π/2." },
+                            { q: "3. Evaluate Integral", type: "Problem", content: "Evaluate ∫(-1 to 1) ∫(0 to 1-x) x^(1/3) y^(-1/2) (1-x-y)^(1/2) dy dx." },
+                            { q: "4. Area by Double Integration", type: "Problem", content: "Evaluate ∫∫ xy dx dy over domain A bounded by x-axis, ordinate x=2a and curve x²=4ay." },
+                            { q: "5. Area Bounded by Lines", type: "Problem", content: "Evaluate ∫∫ y dx dy over area bounded by x=0, y=x², x+y=2 in the first quadrant." },
+                            { q: "6. Area Bounded by Parabolas", type: "Problem", content: "Evaluate ∫∫ xy dx dy over area bounded by y=x² and x=-y²." },
+                            { q: "7. Area of Ellipse", type: "Problem", content: "Evaluate ∫∫ (x+y)² dx dy over the area bounded by ellipse x²/a² + y²/b² = 1." },
+                            { q: "8. Triple Integration", type: "Problem", content: "Evaluate ∫∫∫ (x-2y+z) dx dy dz where region R is 0≤x≤1, 0≤y≤x², 0≤z≤(x+y)." },
+                            { q: "9. Change Order of Integration", type: "Problem", content: "(i) ∫(0 to 1) dx ∫(x to √(2-x²)) x/√(x²+y²) dy<br>(ii) ∫(0 to 2) ∫(√(2y) to 2) x²/√(x⁴-4y²) dx dy<br>(iii) ∫(0 to 1) ∫(x to 1) sin(y²) dy dx<br>(iv) ∫(0 to ∞) ∫(0 to x) x e^(-x²/y) dy dx<br>(v) ∫(0 to 1) ∫(x² to 2-x) xy dx dy" },
+                            { q: "10. Polar Coordinates (Annular Region)", type: "Problem", content: "Evaluate ∫∫ (x²y²)/(x²+y²) dx dy over annular region between x²+y²=a² and x²+y²=b² (a>b>0)." },
+                            { q: "11. Evaluate using Gamma Functions", type: "Problem", content: "(i) ∫(0 to ∞) e^-4x x^(5/2) dx<br>(ii) ∫(0 to 1) ∫(0 to 1) dx dy / [√(1-x²) √(1-y²)]<br>(iii) ∫(0 to π/2) dθ/√(sinθ) × ∫(0 to π/2) √(sinθ) dθ" },
+                            { q: "12. Beta Function Relation", type: "Derivation", content: "Prove that ∫(0 to 1) (x^(m-1) + x^(n-1)) / (1+x)^(m+n) dx = β(m,n)." },
+                            { q: "13. Recurrence Relation Beta Function", type: "Derivation", content: "Show that β(m+1, n) / β(m, n) = m / (m+n)." },
+                            { q: "14. Gamma Function Problem", type: "Problem", content: "Show that ∫(0 to 1) dx / √(-log x) = √π." },
+                            { q: "15. Relation between Beta and Gamma", type: "Derivation", content: "Prove that β(m,n) = (Γ(m)Γ(n)) / Γ(m+n)." },
+                            { q: "16. Prove Integral Value", type: "Problem", content: "Prove ∫(0 to ∞) x² e^-x⁴ dx × ∫(0 to ∞) e^-x² / √x dx = π / (4√2)." },
+                            { q: "17. Evaluate over Quadrant", type: "Problem", content: "Evaluate ∫∫ xy dx dy over quadrant of circle x²+y²=a² (x≥0, y≥0)." },
+                            { q: "18. Evaluate Gaussian Integral", type: "Problem", content: "Evaluate ∫(0 to ∞) e^-x² dx with the help of Gamma function." },
+                            { q: "19. Curve Tracing", type: "Problem", content: "Trace the curve x³ + y³ = 3axy (Folium of Descartes) or x³ + y³ = a²x (Check question specifics)." },
+                            { q: "20. Change of Order (Duplicate)", type: "Problem", content: "Evaluate by changing order: ∫(0 to 1) ∫(x² to 2-x) xy dy dx." }
+                        ]
+                    },
+                    { 
+                        name: 'Calculus III', 
+                        topics: 'Jacobians, Approximation of error, Surface areas, Volumes of revolutions, Centre of mass, Centre of gravity',
+                        notesLink: '#',
+                        subjective: [
+                            // --- Error Approximation ---
+                            { q: "1. Error Analysis (Resistor Power)", type: "Problem", content: "P = E^2/R. Find approx % change in P when E increased by 3% and R decreased by 2%. (Ans: +8%)" },
+                            { q: "2. Error Analysis (Logarithm)", type: "Problem", content: "What error in common log of a number is produced by an error of 1% in the number? (Ans: 0.00434)" },
+                            { q: "3. Error Analysis (Steamer Power)", type: "Problem", content: "P = lambda * u^3 * l^3. If u increased by 3% and l decreased by 1%, find increase in P." },
+                            { q: "4. Error Analysis (Kinetic Energy)", type: "Problem", content: "T = 1/2 mv^2. Find change in T as m changes from 49 to 49.5 and v from 1600 to 1590. (Ans: 144000 units)" },
+                            { q: "5. Error Analysis (Pendulum)", type: "Problem", content: "T = 2pi sqrt(l/g') where g' = g(r/(r+h))^2. Find error in T due to error p% in h and q% in l. (Ans: 0.5q + hp/(r+h))" },
+                            { q: "6. Error Analysis (Rectangle Area)", type: "Problem", content: "Find % error in area of rectangle when error of +1% is made in measuring length and breadth. (Ans: +2%)" },
+                            { q: "7. Error Analysis (Parallel Resistance)", type: "Problem", content: "1/r = 1/r1 + 1/r2 + 1/r3. Find % error in r if r1, r2, r3 are each in error by +1.2%. (Ans: 1.2%)" },
+                            { q: "8. Error Analysis (Balloon Volume)", type: "Problem", content: "Balloon is cylinder of radius 1.5m, length 4m with hemispherical ends. If r increased by 0.01m and l by 0.05m, find % change in volume." },
+                            { q: "26. Error Analysis (KE - Duplicate)", type: "Problem", content: "Same as Q4. T = 1/2 mv^2. (Ans: 144000 units)" },
+                            { q: "27. Error Analysis (Mirror Focal Length)", type: "Problem", content: "2/f = 1/v - 1/u. Find % error in f if u and v are both in error by 2% each. (Ans: 2%)" },
+                            { q: "28. Error Analysis (Pendulum - Duplicate)", type: "Problem", content: "Same as Q5. T = 2pi sqrt(l/g'). (Ans: 0.5q + hp/(r+h))" },
+                            { q: "29. Error Analysis (Resistance - Duplicate)", type: "Problem", content: "Same as Q7. (Ans: 1.2%)" },
+                            { q: "30. Error Analysis (Cost of Bricks)", type: "Problem", content: "Pile 6m x 50m x 4m. Tape stretched 1% beyond standard. Count 12 bricks/m^3, cost 100/1000 bricks. Find approx error in cost. (Ans: 25.20)" },
+                            { q: "31. Error Analysis (Logarithm - Duplicate)", type: "Problem", content: "Same as Q2. (Ans: 0.00434)" },
+                            { q: "32. Error Analysis (Pendulum Max Error)", type: "Problem", content: "T = 2pi sqrt(l/g). Find max error in T due to error of 1% in l and 2.5% in g. (Ans: 1.75%)" },
+                            { q: "33. Error Analysis (Ellipse Area)", type: "Problem", content: "Find % error in area of ellipse when error of 1% made in major and minor axes. (Ans: 2%)" },
+                            { q: "34. Error Analysis (Sphere Volume)", type: "Problem", content: "Radius 10cm with error 0.02cm. Find relative error in volume. (Ans: 0.006 cc)" },
+                            { q: "35. Error Analysis (Rectangle - Duplicate)", type: "Problem", content: "Same as Q6. (Ans: +2%)" },
+
+                            // --- Jacobians ---
+                            { q: "9. Jacobian (u,v from x,y)", type: "Problem", content: "(i) u=y^2/2x, v=(x^2+y^2)/2x. Find J(u,v)/J(x,y).<br>(ii) u=(x+y)/(1-xy), v=tan^-1(x)+tan^-1(y). Find J." },
+                            { q: "9(iii). Jacobian (u,v,w Spherical)", type: "Problem", content: "u=x/sqrt(1-r^2), v=y/sqrt(1-r^2), w=z/sqrt(1-r^2) where r^2=x^2+y^2+z^2. Find J(u,v,w)/J(x,y,z)." },
+                            { q: "9(iv). Jacobian (Implicit)", type: "Problem", content: "u^3+v^3+w^3=x+y+z, u^2+v^2+w^2=x^3+y^3+z^3, u+v+w=x^2+y^2+z^2. Find J(u,v,w)/J(x,y,z)." },
+                            { q: "9(v). Jacobian (Spherical Polar)", type: "Problem", content: "x=r sin(th) cos(ph), y=r sin(th) sin(ph), z=r cos(th). Find J(x,y,z)/J(r,th,ph)." },
+                            { q: "10. Jacobian (y from x)", type: "Problem", content: "y1=x1(1-x2), y2=x1x2(1-x3), y3=x1x2x3. Find J(y1,y2,y3)/J(x1,x2,x3)." },
+                            { q: "11. Jacobian (u,v,w - Duplicate)", type: "Problem", content: "Same as Q9(iii). Show J = (1-r^2)^(-5/2)." },
+                            { q: "12. Jacobian (Roots)", type: "Problem", content: "u,v,w are roots of x/(a+L) + y/(b+L) + z/(c+L) = 1. Find J(x,y,z)/J(u,v,w)." },
+                            { q: "13. Functional Dependence", type: "Problem", content: "u=3x+2y-z, v=x-2y+z, w=x(x+2y-z). Show relation." },
+                            { q: "14. Jacobian Property", type: "Problem", content: "Find J(u,v)/J(x,y) * J(x,y)/J(u,v)." },
+                            { q: "15. Jacobian (Implicit - Duplicate)", type: "Problem", content: "Same as Q9(iv). Show J = (x-y)(y-z)(z-x) / ((u-v)(v-w)(w-u))." },
+                            { q: "16. Jacobian (Implicit 2 var)", type: "Problem", content: "u^3+v^3=x+y, u^2+v^2=x^3+y^3. Find J(u,v)/J(x,y)." },
+                            { q: "17. Jacobian (4 variables)", type: "Problem", content: "u=x1+x2+x3+x4, u1u2=x2+x3+x4, ... u1u2u3u4=x4. Show J = u1^3 u2^2 u3." },
+                            { q: "18. Jacobian (Hyperbolic)", type: "Problem", content: "x=a cosh(xi) cos(eta), y=a sinh(xi) sin(eta). Show J = a^2/2 (cosh 2xi - cos 2eta)." },
+                            { q: "19. Functional Relation", type: "Problem", content: "x=u+v+w, y=u^2+v^2+w^2, z=u^3+v^3+w^3. Show du/dx = vw/((u-v)(u-w))." },
+                            { q: "20. Implicit Jacobian", type: "Problem", content: "Use Jacobian to find du/dx if u^2+xv^2-xy=0 and u^2+xyv+v^2=0." },
+                            { q: "21. Jacobian (Cyclic)", type: "Problem", content: "u=x+y^2, v=y+z^2, w=z+x^2. Show dx/du = 1/(1+8xyz)." },
+                            { q: "22. Functional Dependence (Inverse Trig)", type: "Problem", content: "u=sin^-1(x)+sin^-1(y), v=x sqrt(1-y^2)+y sqrt(1-x^2). Find relation (v = sin u)." },
+                            { q: "23. Functional Dependence", type: "Problem", content: "u=xy+yz+zx, v=x^2+y^2+z^2, w=x+y+z. Determine relation." },
+                            { q: "24. Functional Dependence", type: "Problem", content: "u=x+y+z, v=x^2+y^2+z^2-2xy-..., w=x^3+... Find relation." },
+                            { q: "25. Jacobian (Polar)", type: "Problem", content: "Find J(u,v)/J(r,theta) where u=x^2-y^2, v=2xy, x=rcos, y=rsin." },
+                            { q: "36. Jacobian (Product)", type: "Problem", content: "If x+y+z=u, y+z=uv, z=uvw, show J(x,y,z)/J(u,v,w) = u^2 v." },
+
+                            // --- Applications of Integration ---
+                            { q: "37. Area of Parabolas", type: "Problem", content: "Find area enclosed between parabola y=x^2 and line y=x." },
+                            { q: "38. Volume (Tetrahedron)", type: "Problem", content: "Evaluate Integral (x^2+y^2+z^2) dx dy dz over region x=0, y=0, z=0, x+y+z=a." },
+                            { q: "39. Mass & Centre of Gravity", type: "Problem", content: "Triangular plate vertices (0,0), (2,0), (2,4) with density rho=1+x+y. Find (i) Mass (ii) Centre of Gravity." },
+                            { q: "Application (Area - Parabola)", type: "Problem", content: "Find area between y^2=4ax and x^2=4ay. (Ans: 16a^2/3)" },
+                            { q: "Application (Area - Ellipse)", type: "Problem", content: "Evaluate Area bounded by ellipse x^2/a^2 + y^2/b^2 = 1. (Ans: pi ab)" },
+                            { q: "Application (Area - Loop)", type: "Problem", content: "Find area of one loop of x^4+y^4=2a^2xy using polar coords." },
+                            { q: "Application (Surface Area - Asteroid)", type: "Problem", content: "Find surface area of asteroid x^(2/3)+y^(2/3)=a^(2/3) revolved about x-axis. (Ans: 12/5 pi a^2)" },
+                            { q: "Application (Volume - Ellipsoid)", type: "Problem", content: "Find volume of solid generated by revolving ellipse x^2/a^2 + y^2/b^2 = 1 about major axis." },
+                            { q: "Application (Volume - Sphere)", type: "Problem", content: "Sphere radius a divided by plane at dist a/2. Show ratio of volumes is 5:27." },
+                            { q: "Application (Volume - Spherical Cap)", type: "Problem", content: "Find volume of spherical cap of height h from sphere radius a." },
+                            { q: "Application (Volume - Loop)", type: "Problem", content: "Find volume if loop of y^2 = x^2(x+4) is revolved about x-axis (limit -4 to 0)." }
+                        ]
+                    },
+                  { 
+                        name: 'Vector Calculus', 
+                        topics: 'Vector properties, Gradient, Directional derivative, Divergence, Curl, Line integral, Surface integral, Volume integral, Gauss, Stokes, Green',
+                        notesLink: '#',
+                        subjective: [
+                            // --- Directional Derivatives ---
+                            { q: "1(i). Directional Derivative (Points)", type: "Problem", content: "Find DD of f = x^2-y^2+2z^2 at P(1,2,3) in direction of PQ where Q is (5,0,4)." },
+                            { q: "1(ii). Directional Derivative (Line)", type: "Problem", content: "Find DD of phi = 5x^2y - 5y^2z + 2.5z^2x at P(1,1,1) in direction of line (x-1)/2 = (y-3)/-2 = z/1." },
+                            { q: "1(iii). Directional Derivative (Vector)", type: "Problem", content: "Find DD of phi = x^2yz + 4xz^2 at (1,-2,1) in direction of 2i - j - 2k." },
+                            { q: "1(iv). Directional Derivative (Magnitude)", type: "Problem", content: "Find DD of phi = (x^2+y^2+z^2)^(1/2) at P(3,1,2) in direction of yzi + xzj + xyk." },
+                            { q: "1(v). Directional Derivative (Curve)", type: "Problem", content: "Find DD of xy^2 + yz^3 at (2,-1,1) along tangent to curve x=a sint, y=a cost, z=at at t=pi/4." },
+                            { q: "1(vi). Unit Normal", type: "Problem", content: "Find unit normal to surface xy^3z^2 = 4 at (-1,-1,2)." },
+                            { q: "1(vii). Rate of Change (Normal)", type: "Problem", content: "Find rate of change of phi = xyz in direction normal to surface x^2y + y^2x + yz^2 = 3 at (1,1,1)." },
+                            { q: "1(viii). Orthogonal Surfaces", type: "Problem", content: "Find m and n such that surface mx^2 - 2nyz = (m+4)x is orthogonal to 4x^2y + z^3 = 4 at (1,-1,2)." },
+                            { q: "1(ix). Angle Between Surfaces", type: "Problem", content: "Find angle between x^2+y^2+z^2=9 and z=x^2+y^2-3 at (2,-1,2)." },
+                            { q: "1(x). Directional Derivative (1/r)", type: "Problem", content: "Find DD of 1/r in direction of r vector." },
+                            { q: "1(xi). Max Directional Derivative", type: "Problem", content: "Find DD of x^2yz + 4xz^2 at (1,-2,1) in direction 2i-j-2k. Also find greatest rate of increase." },
+                            { q: "1(xii). DD (Duplicate)", type: "Problem", content: "Same as 1(i)." },
+                            { q: "1(xiii). Max DD along Line", type: "Problem", content: "Find DD of x^4+y^4+z^4 at A(1,-2,1) towards B(2,6,-1). Also find max DD." },
+                            { q: "1(xiv). Irrotational Vector", type: "Problem", content: "Prove A = 2xyzi + (x^2z+2y)j + x^2yk is irrotational." },
+                            { q: "1(xv). Work Done (Line Integral)", type: "Problem", content: "F = 2x^2yi + 3xyj. Displaces particle (0,0) to (1,4) along y=4x^2. Find Work." },
+
+                            // --- Gradient, Divergence, Curl ---
+                            { q: "2(i). Vector Identity", type: "Derivation", content: "Show div(grad r^n) = n(n+1)r^(n-2)." },
+                            { q: "2(ii). Gradient Calculation", type: "Problem", content: "Find grad(3x^2y - y^3z^2) at (1,2,1)." },
+                            { q: "2(iii). Divergence Calculation", type: "Problem", content: "Find div(xyi + xy^2j + z^2k) at (2,1,2)." },
+                            { q: "2(iv). Gradient (Duplicate)", type: "Problem", content: "Find grad at (1,-2,-1). Same function." },
+                            { q: "2(v). Coplanar Gradients", type: "Derivation", content: "If u=x+y+z, v=x^2+y^2+z^2, w=yz+zx+xy, prove grad u, grad v, grad w are coplanar." },
+                            { q: "2(vi). Gradient Properties", type: "Derivation", content: "Show (a) grad r = r/r_o, (b) grad(1/r) = -r/r^3." },
+                            { q: "2(vii). Divergence of Unit Vector", type: "Problem", content: "If v = r/|r|, find div v." },
+                            { q: "2(viii). Div Product", type: "Problem", content: "u=x^2+y^2+z^2. Find div(ur) in terms of u." },
+                            { q: "2(ix). Solenoidal Condition", type: "Problem", content: "Find n for which r^n r is solenoidal." },
+                            { q: "2(x). Laplacian Property", type: "Derivation", content: "Prove Del^2 f(r) = f''(r) + (2/r)f'(r)." },
+                            { q: "2(xi). Div and Curl", type: "Problem", content: "Find div and curl of (xyz)i + (3x^2y)j + (xz^2-y^2z)k at (2,-1,1)." },
+                            { q: "2(xii). Irrotational Condition", type: "Derivation", content: "Show r^n r is irrotational." },
+                            { q: "2(xiii). Gradient Field", type: "Theory", content: "Show gradient field is irrotational." },
+                            { q: "2(xiv). Solenoidal & Irrotational", type: "Problem", content: "Prove given vector is both solenoidal and irrotational." },
+                            { q: "2(xv). Scalar Potential", type: "Problem", content: "F = (x^2-y^2+x)i - (2xy+y)j. Is it irrotational? If so, find potential." },
+                            { q: "2(xvi). Velocity Potential", type: "Problem", content: "v = (y+z)i + (z+x)j + (x+y)k. Show irrotational and find potential." },
+                            { q: "2(xvii). Irrotational & Solenoidal", type: "Derivation", content: "Show F = r/|r|^3 is both. Find potential." },
+
+                            // --- Integrals (Line, Surface, Volume) ---
+                            { q: "3(i). Work Done (Duplicate)", type: "Problem", content: "Same as 1(xv)." },
+                            { q: "3(ii). Line Integral (Square)", type: "Problem", content: "Evaluate Integral F.dr for F=x^2i+xyj around square x=0, y=0, x=a, y=a in z=0." },
+                            { q: "3(iii). Line Integral (Parametric)", type: "Problem", content: "F=(2y+3)i+xzj+(yz-x)k. Path x=2t, y=t, z=t^3 from 0 to 1." },
+                            { q: "3(iv). Line Integral (Curve)", type: "Problem", content: "F=2yi-zj+xk. Evaluate F x dr along x=cost, y=sint, z=2cost from 0 to pi/2." },
+                            { q: "3(v). Work Done (Line)", type: "Problem", content: "F=x^3i+yj+zk. Find work from (1,2,3) to (3,5,7)." },
+                            { q: "3(vi). Surface Integral (Plane)", type: "Problem", content: "Evaluate Double Int A.n ds. A=(x+y^2)i-2xj+2yzk. S is plane x+y+2z=6 in first octant." },
+                            { q: "3(vii). Surface Integral (Plane 2)", type: "Problem", content: "A=18zi-12j+3yk. S is part of 2x+3y+6z=12 in first octant." },
+                            { q: "3(viii). Surface Integral (Cube)", type: "Problem", content: "Show Double Int F.n ds = 3/2. F=4xzi-y^2j+yzk. Cube 0 to 1." },
+                            { q: "3(ix). Volume Integral", type: "Problem", content: "F=2zi-xj+yk. Evaluate Triple Int F dv. Region 0<=x<=2, 0<=y<=4, x^2<=z<=2." },
+
+                            // --- Green's Theorem ---
+                            { q: "4(i). Green's Theorem (Triangle)", type: "Problem", content: "Evaluate Int(x^2y dx + x^2 dy) for triangle (0,0), (1,0), (1,1)." },
+                            { q: "4(ii). Verify Green's (Region)", type: "Problem", content: "Verify for Int((3x^2-8y^2)dx + (4y-6xy)dy). Region x>=0, y<=0, 2x-3y=6." },
+                            { q: "4(iii). Green's Theorem (Semi-circle)", type: "Problem", content: "Evaluate Int((2x^2-y^2)dx + (x^2+y^2)dy). Region x-axis and upper half x^2+y^2=a^2." },
+                            { q: "4(iv). Verify Green's (Parabola)", type: "Problem", content: "Evaluate Int(2y^2dx + 3xdy). Region bounded by y=x and y=x^2." },
+
+                            // --- Stokes Theorem ---
+                            { q: "5(i). Stokes Theorem (Sphere)", type: "Problem", content: "Evaluate Int[(2x-y)dx - yz^2dy - y^2zdz]. C is circle x^2+y^2=1 (sphere unit radius)." },
+                            { q: "5(ii). Stokes Theorem (Intersection)", type: "Problem", content: "Evaluate Int F.dr. F = -y^2i+xj+z^2k. C is intersection of y+z=2 and x^2+y^2=1." },
+                            { q: "5(iii). Stokes Theorem (Value)", type: "Problem", content: "Find value of Int(ydx+zdy+xdz). C is intersection x^2+y^2+z^2=a^2 and x+z=a." },
+                            { q: "5(iv). Stokes Theorem (Triangle)", type: "Problem", content: "Evaluate Int((x+y)dx+(2x-z)dy+(y+z)dz). Triangle (2,0,0), (0,3,0), (0,0,6)." },
+                            { q: "5(v). Stokes Theorem (Triangle 2)", type: "Problem", content: "Evaluate Int F.dr. F=y^2i+x^2j-(x+z)k. Triangle (0,0,0), (1,0,0), (1,1,0)." },
+                            { q: "5(vi). Stokes Theorem (Rectangle)", type: "Problem", content: "Evaluate Int F.dr. F=(x^2+y^2)i-2xyj. Rectangle x=+-a, y=0, y=b." },
+                            { q: "5(vii). Verify Stokes (Square)", type: "Problem", content: "Verify for F=x^2i-xyj. Square in z=0, lines x=0, y=0, x=a, y=a." },
+                            { q: "5(viii). Verify Stokes (Triangular Lamina)", type: "Problem", content: "Verify for F=(x+y)i+(2x-z)j+(y+z)k. Vertices (2,0,0), (0,3,0), (0,0,6)." },
+                            { q: "5(ix). Verify Stokes (Cube Surface)", type: "Problem", content: "Verify for F=(y-z+2)i+(yz+4)j-xzk. Surface of cube 0 to 2 above xy plane." },
+                            { q: "5(x). Verify Stokes (Rectangle)", type: "Problem", content: "Verify for F=(x^2-y^2)i+2xyj. Rectangle x=0, x=a, y=0, y=b." },
+
+                            // --- Gauss Divergence Theorem ---
+                            { q: "6(i). Gauss Divergence (Cube)", type: "Problem", content: "Evaluate Surface Integral F.n ds where F = 4xzi - y^2j + yzk. S is surface of cube bounded by x=0, x=1, y=0, y=1, z=0, z=1." },
+                            { q: "6(ii). Gauss Divergence (Cylinder)", type: "Problem", content: "Evaluate Surface Integral F.n ds where F = 4x^3i - x^2yj + x^2zk. S is surface of cylinder x^2+y^2=a^2 bounded by z=0 and z=b." },
+                            { q: "6(iii). Verify Gauss Divergence", type: "Problem", content: "Verify theorem for F = (x^2-yz)i + (y^2-zx)j + (z^2-xy)k over rectangular parallelepiped 0<=x<=a, 0<=y<=b, 0<=z<=c." },
+                            { q: "6(iv). Gauss Divergence (Cube)", type: "Problem", content: "Evaluate Surface Integral (x^3i + y^3j + z^3k).n ds over sphere x^2+y^2+z^2=a^2." }, // Implicit standard problem
+                            { q: "6(v). Gauss Divergence (Identity)", type: "Derivation", content: "Show that Surface Integral r.n ds = 3V." }, // Standard result
+                            { q: "6(vi). Gauss Divergence (Inverse Square)", type: "Problem", content: "Evaluate Surface Integral (r/r^3).n ds." } // Standard result 4pi
+                        ]
+                    },
+                    { 
+                        name: 'Matrices', 
+                        topics: 'Types, Rank, Consistency, Linear equations, Elementary transformations, Eigen values, Eigen vectors, Cayley-Hamilton, Diagonalization',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "1. Find Rank (Elementary Transformations)", type: "Problem", content: "Find the rank of matrix A:<br>A = [[2, 3, -2, 4], [3, -2, 1, 2], [3, 2, 3, 4], [-2, 4, 0, 5]]" },
+                            { q: "2. Find Rank (Elementary Transformations)", type: "Problem", content: "Find the rank of matrix A:<br>A = [[1, 2, -1, 3], [4, 1, 2, 1], [3, -1, 1, 2], [1, 2, 0, 1]]" },
+                            { q: "3. Find Rank (Elementary Transformations)", type: "Problem", content: "Find the rank of matrix A:<br>A = [[1, 2, -1, 4], [2, 4, 3, 4], [1, 2, 3, 4], [-1, -2, 6, -7]]" },
+                            { q: "4. Test Consistency & Solve", type: "Problem", content: "x₁ + 2x₂ - x₃ - 5x₄ = 4<br>x₁ + 3x₂ - 2x₃ - 7x₄ = 5<br>2x₁ - x₂ + 3x₃ = 3" },
+                            { q: "5. Test Consistency & Solve", type: "Problem", content: "x + 2y - z = 3<br>3x - y + 2z = 1<br>2x - 2y + 3z = 2<br>x - y + z = -1" },
+                            { q: "6. Test Consistency & Solve", type: "Problem", content: "x + 2y - z = 3<br>3x - y + 2z = 1<br>2x - 2y + 3z = 2<br>x - y + z = -1" },
+                            { q: "7. Find k for Non-trivial Solution", type: "Problem", content: "Find k such that system has non-trivial solutions:<br>2x + 3y - 2z = 0<br>3x - y + 3z = 0<br>7x + ky - z = 0" },
+                            { q: "8. Eigenvalues and Eigenvectors", type: "Problem", content: "Calculate for matrix A:<br>A = [[-2, 5, 4], [5, 7, 5], [4, 5, -2]]" },
+                            { q: "9. Eigenvalues and Eigenvectors", type: "Problem", content: "Calculate for matrix A:<br>A = [[1, -6, -4], [0, 4, 2], [0, -6, -3]]" },
+                            { q: "10. Verify Cayley-Hamilton & Find Inverse", type: "Problem", content: "Verify Cayley-Hamilton theorem and find A⁻¹ for:<br>A = [[4, 3, 1], [2, 1, -2], [1, 2, 1]]" },
+                            { q: "11. Characteristic Root & Cayley-Hamilton", type: "Problem", content: "Find characteristic root, verify Cayley-Hamilton, and find A⁻¹:<br>A = [[1, 4], [2, 3]]" },
+                            { q: "12. Unitary Matrix", type: "Theory", content: "Show that A = [[α+iγ, -β+iδ], [β+iδ, α-iγ]] is unitary if α² + β² + γ² + δ² = 1" },
+                            { q: "13. Orthogonal Matrix & Inverse", type: "Problem", content: "Verify A is orthogonal and find inverse:<br>A = 1/3 [[1, 2, 2], [2, 1, -2], [-2, 2, -1]]" },
+                            { q: "14. Involutory Matrix", type: "Theory", content: "Show that A is an involutory matrix:<br>A = [[0, 1, -1], [2, 1, -2], [-2, 2, -1]]" },
+                            { q: "15. Find Rank", type: "Problem", content: "Find rank of matrix A:<br>A = [[1, 2, 3, 2], [2, 3, 5, 1], [1, 3, 4, 5]]" },
+                            { q: "16. Find Eigenvalues", type: "Problem", content: "Find eigenvalues of matrix A:<br>A = [[6, -2, 2], [-2, 3, -1], [2, -1, 3]]" },
+                            { q: "17. Consistency Conditions (λ and μ)", type: "Problem", content: "Find λ, μ for (i) Unique (ii) No (iii) Infinite solutions:<br>x + y + z = 6<br>x + 2y + 3z = 10<br>x + 2y + λz = μ<br>Also solve for λ=2, μ=8." },
+                            { q: "18. Characteristic Eq & Cayley-Hamilton", type: "Problem", content: "Find char. eq, verify Cayley-Hamilton, obtain A⁻¹:<br>A = [[2, -1, 1], [-1, 2, -1], [1, -1, 2]]" }
+                        ]
+                    }
+                ]
+            },
+            physics: {
+                id: 'physics',
+                title: 'Engineering Physics (AHT-001)',
+                color: 'indigo',
+                icon: '⚛️',
+                description: 'Interference, Diffraction, Polarization, Laser, Electromagnetics, QM, Semiconductors.',
+                formulas: [
+                    // Unit 1: Interference & Diffraction
+                    { title: 'Fringe Width', content: 'β = λD / d' },
+                    { title: 'Newton\'s Dark Ring', content: 'Dₙ² = 4nλR' },
+                    { title: 'Thin Film (Refl)', content: '2μt cos r = (2n+1)λ/2 (Max)' },
+                    { title: 'Grating Equation', content: '(a+b)sinθ = nλ' },
+                    { title: 'Resolving Power', content: 'λ / dλ = nN' },
+                    { title: 'Dispersive Power', content: 'dθ/dλ = n / ((a+b)cosθ)' },
+                    
+                    // Unit 2: Polarization & Laser
+                    { title: 'Malus Law', content: 'I = I₀ cos²θ' },
+                    { title: 'Brewster\'s Law', content: 'μ = tan iₚ' },
+                    { title: 'Specific Rotation', content: 'S = θ / (l × c)' },
+                    { title: 'Numerical Aperture', content: 'NA = √(n₁² - n₂²)' },
+                    { title: 'Acceptance Angle', content: 'α = sin⁻¹(NA)' },
+                    { title: 'V-Number', content: 'V = (2πa/λ) × NA' },
+                    
+                    // Unit 3: Electromagnetics
+                    { title: 'Poynting Vector', content: 'S = E × H' },
+                    { title: 'Maxwell 1 (Gauss)', content: '∇ • D = ρ' },
+                    { title: 'Maxwell 2 (Mag)', content: '∇ • B = 0' },
+                    { title: 'Maxwell 3 (Faraday)', content: '∇ × E = -∂B/∂t' },
+                    { title: 'Maxwell 4 (Ampere)', content: '∇ × H = J + ∂D/∂t' },
+                    { title: 'Skin Depth', content: 'δ = √(2 / ωμσ)' },
+                    
+                    // Unit 4: Quantum Mechanics
+                    { title: 'De-Broglie Wave', content: 'λ = h / p = h / mv' },
+                    { title: 'Uncertainty', content: 'Δx Δp ≥ ħ/2' },
+                    { title: 'Energy (1D Box)', content: 'Eₙ = n²h² / (8mL²)' },
+                    { title: 'Compton Shift', content: 'Δλ = (h/m₀c)(1 - cosθ)' },
+                    { title: 'Schrodinger Eq', content: 'Hψ = Eψ' },
+                    
+                    // Unit 5: Semiconductors
+                    { title: 'Conductivity', content: 'σ = n e μₑ + p e μₕ' },
+                    { title: 'Hall Coefficient', content: 'R_H = 1 / (ne)' },
+                    { title: 'Mass Action Law', content: 'np = n_i²' },
+                    { title: 'Total Current', content: 'J = J_drift + J_diffusion' },
+                    { title: 'Diode Current', content: 'I = I₀ (e^(eV/ηkT) - 1)' }
+                ],
+                modules: [
+                   { 
+                        name: 'Unit I: Interference & Diffraction', 
+                        topics: 'Coherent sources, Fresnel Biprism, Newton’s rings, Thin films. Single/N-slit diffraction, Grating, Rayleigh criterion, Resolving power.',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "1. Newton's Rings Diameters", type: "Derivation", content: "Show that in reflected light: <br>(a) Diameters of dark rings are proportional to √n (natural numbers).<br>(b) Diameters of bright rings are proportional to √(odd natural numbers)." },
+                            { q: "2. Fraunhofer Single Slit Intensities", type: "Derivation", content: "Discuss the phenomenon. Show that relative intensities of successive maxima are nearly 1 : 4/(9π²) : 4/(25π²) : 4/(49π²)." },
+                            { q: "3. Resolving Power & Grating", type: "Theory", content: "Define Resolving Power and Limit of Resolution. Deduce the expression for the Resolving Power of a plane transmission grating (RP = nN)." },
+                            { q: "4. Newton's Rings Numerical", type: "Problem", content: "Observed in reflected light of wavelength 6000Å. Diameter of 10th dark ring is 0.50 cm. Find the radius of curvature of the lens and thickness of the film." },
+                            { q: "5. Visibility of Fringes (Intensity Ratio)", type: "Derivation", content: "Two coherent sources with intensity ratio β interfere. Prove that: (Imax - Imin) / (Imax + Imin) = (2√β) / (1 + β)." },
+                            { q: "6. Grating Numerical (Sodium Lines)", type: "Problem", content: "Find angular separation between sodium lines in 2nd order with wavelengths 589 nm and 589.6 nm for a grating having 8000 lines/cm." },
+                            { q: "7. Angular Separation Derivation", type: "Derivation", content: "Two spectral lines have wavelengths λ and λ+dλ. Show that their angular separation dθ is given by: dθ = dλ / √[((a+b)/n)² - λ²]." },
+                            { q: "Derive Newton's Rings Diameter (Dark)", type: "Derivation", content: "D_n^2 = 4n R lambda." },
+                            { q: "Derive Intensity Single Slit", type: "Derivation", content: "I = Io (sin alpha / alpha)^2." },
+                            { q: "Explain Rayleigh Criterion", type: "Theory", content: "Limit of resolution: Max of one on Min of other." },
+                            { q: "Derive Grating Equation", type: "Derivation", content: "(a+b)sin(theta) = n lambda." },
+                            { q: "Fresnel Biprism Experiment", type: "Process", content: "Creates coherent sources via refraction. Measures wavelength." },
+                            { q: "Interference in Thin Films (Reflected)", type: "Derivation", content: "Condition: 2 mu t cos r = (2n+1)lambda/2 for Maxima." },
+                            { q: "Difference Interference vs Diffraction", type: "Theory", content: "Superposition of waves from 2 sources vs secondary wavelets." },
+                            { q: "Resolving Power of Grating", type: "Derivation", content: "RP = lambda / dLambda = nN." },
+                            { q: "Missing Orders in Grating", type: "Theory", content: "Diffraction minimum coincides with Interference maximum." },
+                            { q: "Dispersive Power of Grating", type: "Formula", content: "dTheta / dLambda = n / ((a+b)cos theta)." }
+                        ]
+                    },
+{ 
+                        name: 'Unit II: Polarization & Laser', 
+                        topics: 'Double refraction, Nicol prism, Retardation plates, Optical activity, Polarimeter. He-Ne/Ruby Laser, Optical Fiber (NA, Losses).',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "1. Einstein's Coefficients", type: "Derivation", content: "What are Einstein's coefficients? Derive Einstein relation (A/B proportional to v^3)." },
+                            { q: "2. He-Ne Laser vs Ruby Laser", type: "Theory", content: "Explain construction and working principle of He-Ne laser. How is it superior to Ruby laser? (Continuous wave vs Pulsed)." },
+                            { q: "3. Laser Requirements", type: "Theory", content: "Discuss the essential requirements for producing laser action (Active medium, Population inversion, Pumping, Resonator)." },
+                            { q: "4. Laser Terms", type: "Theory", content: "Explain: Spontaneous/Stimulated emission, Population inversion, Optical pumping." },
+                            { q: "5. Nicol Prism Construction", type: "Theory", content: "Describe construction of Nicol prism (Calcite crystal, Canada balsam). Show how it works as Polarizer and Analyzer." },
+                            { q: "6. Attenuation in Fiber", type: "Theory", content: "What is attenuation in optical fiber? Explain attenuation mechanisms (Absorption, Scattering, Bending)." },
+                            { q: "7. Optical Activity & Polarimeter", type: "Theory", content: "Define optical activity and specific rotation. Describe working of half-shade polarimeter. How to find specific rotation of sugar?" },
+                            { q: "8. Specific Rotation Numerical", type: "Problem", content: "Sugar solution (20cm tube) rotates 13°. Diluted to 1/3 concentration. Find rotation in 30cm tube with diluted solution. (Ans: 6.5° approx)" },
+                            { q: "9. Thickness of Retardation Plate", type: "Problem", content: "Calculate thickness of doubly refracting plate for path difference λ/4 (QWP). Wavelength 5890 Å. μo=1.53, μe=1.54. (t = λ / 4(μe-μo))." },
+                            { q: "Explain He-Ne Laser Working", type: "Theory", content: "Gas laser, 632.8nm, continuous wave. He excites Ne." },
+                            { q: "Derive Numerical Aperture", type: "Derivation", content: "NA = sqrt(n1^2 - n2^2)." },
+                            { q: "Explain Nicol Prism", type: "Theory", content: "Based on Double Refraction (Calcite). Produces polarized light." },
+                            { q: "Einstein Coefficients Relation", type: "Derivation", content: "A/B proportional to v^3." },
+                            { q: "Types of Optical Fibers", type: "Theory", content: "Step Index (Multi/Single), Graded Index." },
+                            { q: "Construction of Ruby Laser", type: "Theory", content: "Al2O3 with Cr3+, 694.3nm, Pulsed." },
+                            { q: "Retardation Plates (QWP/HWP)", type: "Theory", content: "Phase difference pi/2 and pi. Thickness calc." },
+                            { q: "Specific Rotation (Polarimeter)", type: "Theory", content: "S = theta / (l * c)." },
+                            { q: "Attenuation in Fibers", type: "Theory", content: "Absorption, Scattering, Bending losses." },
+                            { q: "Production of Circularly Polarized Light", type: "Process", content: "Nicol + QWP at 45 degrees." }
+                        ]
+                    },
+                    { 
+                        name: 'Unit III: Electromagnetics & Magnetic Properties', 
+                        topics: 'Gradient, Divergence, Curl, Gauss, Stokes, Maxwell’s equations, Poynting, Wave propagation. Para/Dia/Ferro magnetism, Hysteresis.',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "1. Maxwell's Equations", type: "Theory", content: "What are Maxwell's equations in integral and differential form? Explain the physical significance of each equation." },
+                            { q: "2. Poynting Vector", type: "Theory", content: "What is the Poynting vector? Discuss the work-energy theorem for the flow of energy in the electromagnetic field." },
+                            { q: "3. Conservative Force Check", type: "Problem", content: "If a force is defined by F = (2xy+z²)i + x²j + 2xzk, show that the force is conservative (Curl F = 0)." },
+                            { q: "4. Wave Equation from Maxwell's", type: "Derivation", content: "Show that in free space Maxwell's equations lead to the relation: ∇²E = μ₀ε₀ (∂²E/∂t²)." },
+                            { q: "5. Div and Curl of r", type: "Problem", content: "If r = xi + yj + zk, calculate div r and curl r. (Ans: div r = 3, curl r = 0)." },
+                            { q: "6. Magnetic Materials", type: "Theory", content: "Distinguish between dia-, para-, and ferromagnetic materials." },
+                            { q: "Derive Poynting Theorem", type: "Derivation", content: "Energy conservation in EM fields. S = E x H." },
+                            { q: "Maxwell's Equations (Integral)", type: "Theory", content: "Gauss E, Gauss B, Faraday, Ampere-Maxwell." },
+                            { q: "Explain Hysteresis Curve", type: "Theory", content: "Lagging of B behind H. Area = Energy loss." },
+                            { q: "Langevin's Theory of Diamagnetism", type: "Theory", content: "Change in orbital moment due to external field." },
+                            { q: "Equation of Continuity", type: "Derivation", content: "Div J + d(rho)/dt = 0." },
+                            { q: "Physical Significance of Maxwell Eqs", type: "Theory", content: "Unified E and B fields." },
+                            { q: "Soft vs Hard Magnetic Materials", type: "Theory", content: "Low retentivity vs High retentivity." },
+                            { q: "Displacement Current Concept", type: "Theory", content: "Current in capacitor dielectric due to changing E." },
+                            { q: "Properties of EM Waves", type: "Theory", content: "Transverse, speed of light, E perp B." }
+                        ]
+                    },
+                    { 
+                        name: 'Unit IV: Quantum Mechanics', 
+                        topics: 'Photoelectric, Compton, De-Broglie, Wave packets, Group/Phase Velocity, Uncertainty, Schrodinger eq, Particle in 1D box.',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "1. Phase vs Group Velocity", type: "Derivation", content: "Show that the phase velocity of the electron is greater than the speed of light c while the group velocity of the electron is equal to the electron's velocity." },
+                            { q: "2. Particle in 1D Potential", type: "Problem", content: "Calculate the energy levels and wave function of a particle moving in the one-dimensional potential function:<br>V(x) = 0 for x ≤ a, ∞ for x > a." },
+                            { q: "3. Non-existence of Electron in Nucleus", type: "Theory", content: "Explain Heisenberg's uncertainty principle. Using this principle prove the non-existence of electron inside the nucleus." },
+                            { q: "4. Relativistic De-Broglie Wavelength", type: "Derivation", content: "Show that the de-Broglie wavelength for a material particle of rest mass m₀ and charge q accelerated from rest through V volts relativistically is given by:<br>λ = h / √[2m₀qV(1 + qV/(2m₀c²))]." },
+                            { q: "5. Energy of Neutron", type: "Problem", content: "Find the energy of neutron in unit of electron volt whose de-Broglie wavelength is 1Å." },
+                            { q: "6. Electron Properties from Wavelength", type: "Problem", content: "An electron has de-Broglie wavelength 2.0 × 10⁻¹² m. Find its kinetic energy. Also find the phase and group velocities of its de-Broglie waves." },
+                            { q: "7. Compton Scattering Numerical", type: "Problem", content: "Photon of initial energy 90 keV undergoes Compton scattering at an angle 60°. Find:<br>(a) The energy of the scattered photon<br>(b) The recoil energy of the electron." },
+                            { q: "Derive Schrodinger Time Independent Eq", type: "Derivation", content: "Using de-Broglie and classical wave eq." },
+                            { q: "Particle in 1D Box Energy", type: "Derivation", content: "En = n^2 h^2 / 8mL^2." },
+                            { q: "Compton Effect Derivation", type: "Derivation", content: "Shift dLambda = (h/m0c)(1 - cos theta)." },
+                            { q: "Physical Significance of Wave Function", type: "Theory", content: "Prob density |Psi|^2." },
+                            { q: "Heisenberg Uncertainty Principle", type: "Theory", content: "dx * dp >= h/4pi." },
+                            { q: "Group Velocity vs Phase Velocity", type: "Derivation", content: "Vg = dw/dk, Vp = w/k. Relation Vg = Vp - lambda dVp/dlambda." },
+                            { q: "Davisson Germer Experiment", type: "Process", content: "Proof of electron diffraction (wave nature)." },
+                            { q: "Properties of Wave Function", type: "Theory", content: "Finite, single valued, continuous." },
+                            { q: "Time Dependent Schrodinger Eq", type: "Derivation", content: "Using Energy operator E -> i hbar d/dt." },
+                            { q: "Operators in QM", type: "Theory", content: "Momentum operator, Energy operator, Hamiltonian." }
+                        ]
+                    },
+                    { 
+                        name: 'Unit V: Semiconductor Physics', 
+                        topics: 'Band gap, P/N type, Hall effect, PN junction, Forward/Reverse bias, Shockley eq, Photodiode, Solar cell, LED, Diode laser.',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "Derive Hall Coefficient", type: "Derivation", content: "RH = 1/nq." },
+                            { q: "Working of Solar Cell", type: "Theory", content: "Photovoltaic effect. Light -> Electron-hole pairs -> Current." },
+                            { q: "Direct vs Indirect Band Gap", type: "Theory", content: "Direct (GaAs) for LEDs. Indirect (Si) heat." },
+                            { q: "Formation of Depletion Layer", type: "Theory", content: "Diffusion of carriers, recombination, immobile ions." },
+                            { q: "V-I Characteristics of PN Diode", type: "Theory", content: "Forward exponential, Reverse saturation." },
+                            { q: "Shockley Diode Equation", type: "Formula", content: "I = I0 (exp(eV/nkT) - 1)." },
+                            { q: "Working of LED", type: "Theory", content: "Recombination of e-h pair emits photon." },
+                            { q: "Fermi Level in N-Type", type: "Theory", content: "Near conduction band. E_F = E_c - kT ln(Nc/Nd)." },
+                            { q: "Zener Breakdown vs Avalanche", type: "Theory", content: "High field emission vs Impact ionization." },
+                            { q: "Diode Laser Principle", type: "Theory", content: "Population inversion in degenerate semiconductor junction." }
+                        ]
+                    }
+                ]
+            },
+            electrical: {
+                id: 'electrical',
+                title: 'Basic Electrical Engg. (EET-001)',
+                color: 'amber',
+                icon: '⚡',
+                description: 'DC/AC Circuits, Transformers, Machines, Installations.',
+                formulas: [
+                    // Unit 1: DC Circuits
+                    { title: 'Ohm\'s Law', content: 'V = I × R' },
+                    { title: 'Series Resistors', content: 'R_eq = R₁ + R₂ + ...' },
+                    { title: 'Parallel Resistors', content: '1/R_eq = 1/R₁ + 1/R₂' },
+                    { title: 'Star to Delta', content: 'R_a = (R₁R₂ + R₂R₃ + R₃R₁) / R₁' },
+                    { title: 'Delta to Star', content: 'R₁ = (R_b R_c) / (R_a+R_b+R_c)' },
+                    { title: 'Max Power Transfer', content: 'P_max = V_th² / (4 R_th)' },
+                    { title: 'Transient RL', content: 'i(t) = I(1 - e^(-t/τ)), τ=L/R' },
+                    { title: 'Transient RC', content: 'v(t) = V(1 - e^(-t/τ)), τ=RC' },
+                    
+                    // Unit 2: AC Circuits
+                    { title: 'RMS Value', content: 'I_rms = I_m / √2' },
+                    { title: 'Form Factor', content: 'K_f = RMS / Avg = 1.11' },
+                    { title: 'Active Power', content: 'P = VI cosφ (Watts)' },
+                    { title: 'Reactive Power', content: 'Q = VI sinφ (VAR)' },
+                    { title: 'Apparent Power', content: 'S = VI (VA)' },
+                    { title: 'Resonance Freq', content: 'fᵣ = 1 / (2π√LC)' },
+                    { title: 'Quality Factor', content: 'Q = (1/R) √(L/C)' },
+                    { title: '3-Phase Power', content: 'P = √3 V_L I_L cosφ' },
+                    
+                    // Unit 3: Transformers
+                    { title: 'EMF Equation', content: 'E = 4.44 f N φₘ' },
+                    { title: 'Turns Ratio', content: 'K = N₂/N₁ = E₂/E₁ = I₁/I₂' },
+                    { title: 'Efficiency', content: 'η = (x KVA cosφ) / (x KVA cosφ + Pi + x²Pc)' },
+                    { title: 'Max Efficiency', content: 'Copper Loss = Iron Loss' },
+                    { title: 'Regulation', content: '%Reg = (E₂ - V₂) / E₂ × 100' },
+                    
+                    // Unit 4: Machines
+                    { title: 'DC Gen EMF', content: 'E = (φ Z N P) / (60 A)' },
+                    { title: 'DC Motor Torque', content: 'T = (0.159 φ Z Iₐ P) / A' },
+                    { title: 'Synchronous Speed', content: 'Nₛ = 120f / P' },
+                    { title: 'Induction Slip', content: 's = (Nₛ - N) / Nₛ' },
+                    { title: 'Rotor Freq', content: 'f\' = s × f' },
+                    
+                    // Unit 5: Installations
+                    { title: 'Battery Energy', content: 'E (Wh) = Capacity(Ah) × Voltage' },
+                    { title: 'Energy Consump', content: 'Units = (Watts × Hours) / 1000' }
+                ],
+                modules: [
+                    { 
+                        name: 'Unit 1: DC Circuits', 
+                        topics: 'R,L,C, KCL/KVL, Superposition, Thevenin, Norton, Max Power, Star-Delta, Time domain RL/RC.',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "State and Prove Max Power Transfer", type: "Derivation", content: "RL = Rth for Pmax." },
+                            { q: "Derive Star-Delta Transformation", type: "Derivation", content: "Ra = R1R2 / Sum." },
+                            { q: "Explain Thevenin's Theorem", type: "Theory", content: "Vth, Rth equivalent." },
+                            { q: "Superposition Theorem Steps", type: "Process", content: "One source at a time." },
+                            { q: "KCL and KVL", type: "Theory", content: "Charge and Energy conservation." },
+                            { q: "Derive Norton's Equivalent", type: "Theory", content: "Isc parallel with Rth." },
+                            { q: "Transient Response RL Circuit", type: "Derivation", content: "i(t) = I(1 - e^(-Rt/L)). Time constant L/R." },
+                            { q: "Transient Response RC Circuit", type: "Derivation", content: "v(t) = V(1 - e^(-t/RC)). Time constant RC." },
+                            { q: "Mesh Analysis", type: "Process", content: "Apply KVL to loops." },
+                            { q: "Nodal Analysis", type: "Process", content: "Apply KCL to nodes." }
+                        ]
+                    },
+                    { 
+                        name: 'Unit 2: AC Circuits', 
+                        topics: 'Sinusoidal waveforms, Phasor, Real/Reactive Power, RLC Series/Parallel, Resonance, 3-Phase Star/Delta.',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "Derive Resonance Frequency Series RLC", type: "Derivation", content: "f = 1/2pi sqrt(LC)." },
+                            { q: "3 Phase Power Measurement (2 Wattmeter)", type: "Derivation", content: "W1+W2 = Total Power. Tan(phi) derivation." },
+                            { q: "Relation Line/Phase in Star", type: "Derivation", content: "VL = sqrt(3) Vph, IL = Iph." },
+                            { q: "Daerive RMS of Sine Wave", type: "Derivation", content: "Im / sqrt(2)." },
+                            { q: "Explain Power Factor", type: "Theory", content: "Cos phi. Ratio of Real to Apparent." },
+                            { q: "Relation Line/Phase in Delta", type: "Derivation", content: "IL = sqrt(3) Iph, VL = Vph." },
+                            { q: "Derive Q Factor of Series RLC", type: "Derivation", content: "Q = 1/R * sqrt(L/C)." },
+                            { q: "Parallel Resonance (Tank Circuit)", type: "Theory", content: "Condition for max impedance. Dynamic resistance L/CR." },
+                            { q: "Phasor Diagram of RL and RC", type: "Theory", content: "Lagging and Leading currents." },
+                            { q: "Apparent, Active, Reactive Power", type: "Theory", content: "S=VI, P=VIcos, Q=VIsin." }
+                        ]
+                    },
+                    { 
+                        name: 'Unit 3: Magnetic Circuits & Transformers', 
+                        topics: 'Magnetic materials, BH characteristics, EMF eq, Equivalent circuit, Losses, Regulation, Efficiency, PMMC/MI meters.',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "Derive Transformer EMF Eq", type: "Derivation", content: "4.44 f N phi_m." },
+                            { q: "Condition for Max Efficiency", type: "Derivation", content: "Iron Loss = Copper Loss." },
+                            { q: "Explain Hysteresis Loss", type: "Theory", content: "Area of BH loop." },
+                            { q: "OC and SC Tests", type: "Process", content: "Find Iron and Copper losses." },
+                            { q: "Working of PMMC", type: "Theory", content: "Permanent Magnet Moving Coil (DC)." },
+                            { q: "Working of MI Instrument", type: "Theory", content: "Moving Iron (AC/DC). Attraction/Repulsion type." },
+                            { q: "Equivalent Circuit of Transformer", type: "Theory", content: "Referencing R and X to primary/secondary." },
+                            { q: "Eddy Current Loss", type: "Theory", content: "Circulating currents. Reduced by lamination." },
+                            { q: "Analogy Electric vs Magnetic Circuit", type: "Theory", content: "EMF~MMF, Current~Flux, Resistance~Reluctance." },
+                            { q: "Voltage Regulation", type: "Derivation", content: "Approx formula derivation." }
+                        ]
+                    },
+                    { 
+                        name: 'Unit 4: Electrical Machines', 
+                        topics: 'DC Machine construction/principle, 3-Phase Induction Motor, Synchronous Generator.',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "Derive Torque Eq DC Motor", type: "Derivation", content: "T = 0.159 phi Z Ia P/A." },
+                            { q: "Working of Induction Motor", type: "Theory", content: "RMF cuts rotor -> Induced EMF -> Torque." },
+                            { q: "EMF Eq of Alternator", type: "Theory", content: "Similar to transformer but with winding factors." },
+                            { q: "Types of DC Motors", type: "Theory", content: "Series, Shunt, Compound." },
+                            { q: "Slip in Induction Motor", type: "Derivation", content: "s = (Ns-N)/Ns." },
+                            { q: "Production of RMF", type: "Derivation", content: "Resultant flux is 1.5 phi_m rotating at Ns." },
+                            { q: "Construction of DC Machine", type: "Theory", content: "Yoke, Poles, Armature, Commutator." },
+                            { q: "Speed Control of DC Shunt Motor", type: "Process", content: "Flux control and Armature control." },
+                            { q: "Why Single Phase IM is not self starting?", type: "Theory", content: "Pulsating flux, not rotating." },
+                            { q: "EMF Equation of DC Generator", type: "Derivation", content: "phi Z N P / 60 A." }
+                        ]
+                    },
+                    { 
+                        name: 'Unit 5: Electrical Installations', 
+                        topics: 'Power system layout, Grid, Switchgear (MCB, ELCB, MCCB), Wires, Earthing, Batteries.',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "Explain Pipe Earthing", type: "Process", content: "GI pipe, charcoal, salt." },
+                            { q: "Working of MCB", type: "Theory", content: "Thermal/Magnetic trip." },
+                            { q: "Types of Wires", type: "Theory", content: "PVC, VIR, CTS." },
+                            { q: "Lead Acid Battery", type: "Theory", content: "Secondary cell." },
+                            { q: "ELCB Working", type: "Theory", content: "Leakage protection." },
+                            { q: "Layout of Power System", type: "Theory", content: "Generation -> Transmission -> Distribution." },
+                            { q: "Plate Earthing", type: "Process", content: "Copper/GI plate buried deep." },
+                            { q: "MCCB vs MCB", type: "Theory", content: "Molded Case (Higher current) vs Miniature." },
+                            { q: "Fuse vs Circuit Breaker", type: "Theory", content: "One time use vs Resettable." },
+                            { q: "Calculation of Energy Consumption", type: "Problem", content: "kWh calculation." }
+                        ]
+                    }
+                ]
+            },
+            c_prog: {
+                id: 'c_prog',
+                title: 'Problem Solving (CST-001)',
+                color: 'emerald',
+                icon: '💻',
+                description: 'C Programming concepts, Algorithms, Pointers, Files.',
+                formulas: [
+                    // Unit 1 & 2: Basics
+                    { title: 'Format Specifiers', content: '%d (int), %f (float), %c (char), %s (string)' },
+                    { title: 'Ternary Op', content: 'condition ? true_val : false_val' },
+                    { title: 'For Loop', content: 'for (init; condition; increment) { ... }' },
+                    { title: 'Switch', content: 'switch(var) { case 1: ... break; default: ... }' },
+                    
+                    // Unit 3: Arrays/Functions
+                    { title: 'Function Proto', content: 'return_type name(type arg1, ...);' },
+                    { title: '2D Array Decl', content: 'type name[rows][cols];' },
+                    { title: 'Recursion', content: 'Base case + Recursive step' },
+                    
+                    // Unit 4: Pointers/Strings
+                    { title: 'Pointer Decl', content: 'type *ptr;' },
+                    { title: 'Address Of', content: '&variable' },
+                    { title: 'Dereference', content: '*pointer' },
+                    { title: 'Malloc', content: 'ptr = (type*) malloc(size_in_bytes);' },
+                    { title: 'String Length', content: 'strlen(str)' },
+                    { title: 'String Copy', content: 'strcpy(dest, src)' },
+                    
+                    // Unit 5: Structures/Files
+                    { title: 'Struct Decl', content: 'struct Name { type member1; ... };' },
+                    { title: 'Member Access', content: 'obj.member OR ptr->member' },
+                    { title: 'File Open', content: 'FILE *fp = fopen("name.txt", "mode");' },
+                    { title: 'File Modes', content: '"r" (read), "w" (write), "a" (append)' },
+                    { title: 'File Read', content: 'fscanf(fp, ...)' },
+                    { title: 'File Write', content: 'fprintf(fp, ...)' }
+                ],
+                modules: [
+                    { 
+                        name: 'Unit I: Introduction', 
+                        topics: 'Computer components, Algorithms, Flowcharts, C Tokens, I/O.',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "Algorithm for Roots of Quadratic", type: "Algorithm", content: "D = b*b - 4ac." },
+                            { q: "Explain C Tokens", type: "Theory", content: "Keywords, Identifiers, Constants, Operators." },
+                            { q: "Structure of C Program", type: "Theory", content: "Preproc, Main, Body." },
+                            { q: "Compilation Process", type: "Theory", content: "Source -> Obj -> Exe." },
+                            { q: "Flowchart Symbols", type: "Theory", content: "Oval, Diamond, Rect." },
+                            { q: "Algorithm for Prime Number", type: "Algorithm", content: "Check divisibility to sqrt(n)." },
+                            { q: "Data Types in C", type: "Theory", content: "int, float, char, double, void." },
+                            { q: "Input/Output Functions", type: "Theory", content: "printf, scanf, getchar, putchar." },
+                            { q: "History of C", type: "Theory", content: "Dennis Ritchie, 1972, Bell Labs." },
+                            { q: "Type Casting", type: "Theory", content: "Implicit vs Explicit." }
+                        ]
+                    },
+                    { 
+                        name: 'Unit II: Operators & Control', 
+                        topics: 'Operators, Precedence, Decision making, Loops (for, while, do-while), Jump.',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "Diff While vs Do-While", type: "Theory", content: "Entry vs Exit control." },
+                            { q: "Explain Switch", type: "Theory", content: "Menu driven selection." },
+                            { q: "Operator Precedence", type: "Theory", content: "BODMAS rule in C." },
+                            { q: "Logic: Armstrong Number", type: "Algorithm", content: "Sum of cubes." },
+                            { q: "Break vs Continue", type: "Theory", content: "Exit loop vs Skip iter." },
+                            { q: "Bitwise Operators", type: "Theory", content: "&, |, ^, <<, >>." },
+                            { q: "Logic: Fibonacci Series", type: "Algorithm", content: "Next = Prev1 + Prev2." },
+                            { q: "Nested Loops", type: "Theory", content: "Loop inside loop (Matrix, Patterns)." },
+                            { q: "Goto Statement", type: "Theory", content: "Unconditional jump (Avoid use)." },
+                            { q: "Logic: Palindrome Number", type: "Algorithm", content: "Reverse and compare." }
+                        ]
+                    },
+                    { 
+                        name: 'Unit III: Arrays & Functions', 
+                        topics: '1D/2D Arrays, Searching, Sorting, Functions, Recursion, Parameter passing.',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "Bubble Sort Logic", type: "Algorithm", content: "Swap adjacent." },
+                            { q: "Recursive Factorial", type: "Algorithm", content: "n * fact(n-1)." },
+                            { q: "Matrix Multiplication", type: "Algorithm", content: "Row * Col." },
+                            { q: "Call by Value vs Ref", type: "Theory", content: "Copy vs Address." },
+                            { q: "Linear Search", type: "Algorithm", content: "Sequential check." },
+                            { q: "Binary Search Logic", type: "Algorithm", content: "Sorted array, divide and conquer." },
+                            { q: "Selection Sort", type: "Algorithm", content: "Find min, swap." },
+                            { q: "Storage Classes", type: "Theory", content: "auto, static, extern, register." },
+                            { q: "Passing Array to Function", type: "Theory", content: "Decays to pointer." },
+                            { q: "Ackermann Function", type: "Theory", content: "Example of complex recursion." }
+                        ]
+                    },
+                    { 
+                        name: 'Unit IV: Strings & Pointers', 
+                        topics: 'String handling, Pointers, Dynamic memory, Pointer arithmetic.',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "Pointer Arithmetic", type: "Theory", content: "p+1 adds sizeof(type)." },
+                            { q: "String functions", type: "Theory", content: "strlen, strcpy, strcat." },
+                            { q: "Explain malloc", type: "Theory", content: "Dynamic alloc." },
+                            { q: "Swap using Pointers", type: "Code", content: "Use temp with *a, *b." },
+                            { q: "String Reverse Logic", type: "Algorithm", content: "Swap ends." },
+                            { q: "Pointer to Pointer", type: "Theory", content: "Double indirection." },
+                            { q: "Array of Pointers", type: "Theory", content: "Useful for strings." },
+                            { q: "Void Pointer", type: "Theory", content: "Generic pointer." },
+                            { q: "Difference array and pointer", type: "Theory", content: "Fixed vs Variable." },
+                            { q: "Logic: Palindrome String", type: "Algorithm", content: "Compare chars from ends." }
+                        ]
+                    },
+                    { 
+                        name: 'Unit V: Structures & Files', 
+                        topics: 'Struct, Union, Typedef, File handling (r,w,a), Command line.',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "Struct vs Union", type: "Theory", content: "Memory shared in Union." },
+                            { q: "File Copy Logic", type: "Algorithm", content: "getc -> putc." },
+                            { q: "Array of Structs", type: "Theory", content: "Database records." },
+                            { q: "File Modes", type: "Theory", content: "r, w, a." },
+                            { q: "Typedef usage", type: "Theory", content: "Alias." },
+                            { q: "Command Line Arguments", type: "Theory", content: "argc, argv." },
+                            { q: "Nested Structures", type: "Theory", content: "Struct inside struct." },
+                            { q: "File Pointers", type: "Theory", content: "FILE *fp." },
+                            { q: "Self Referential Structure", type: "Theory", content: "Linked List node." },
+                            { q: "Enumeration (enum)", type: "Theory", content: "User defined constant list." }
+                        ]
+                    }
+                ]
+            },
+            chem: {
+                id: 'chem',
+                title: 'Engineering Chemistry (AHT-002)',
+                color: 'rose',
+                icon: '🧪',
+                description: 'Atomic Structure, Thermodynamics, Water, Materials, Spectroscopy.',
+                formulas: [
+                    // Unit 1: Atomic
+                    { title: 'De-Broglie', content: 'λ = h / mv' },
+                    { title: 'Uncertainty', content: 'Δx Δp ≥ h/4π' },
+                    { title: 'Bond Order', content: 'BO = (N_b - N_a) / 2' },
+                    { title: 'Schrodinger', content: 'Hψ = Eψ' },
+                    
+                    // Unit 2: Thermo
+                    { title: 'First Law', content: 'ΔU = q + w' },
+                    { title: 'Entropy', content: 'ΔS = q_rev / T' },
+                    { title: 'Gibbs Free Energy', content: 'ΔG = ΔH - TΔS' },
+                    { title: 'Nernst Eq', content: 'E = E⁰ - (RT/nF)lnQ' },
+                    { title: 'Nernst (298K)', content: 'E = E⁰ - (0.0591/n)log₁₀Q' },
+                    { title: 'Equilibrium Const', content: 'ΔG⁰ = -RT ln K' },
+                    
+                    // Unit 3: Water
+                    { title: 'Hardness (EDTA)', content: 'Total = (V_EDTA × M × 10⁵) / V_sample (ppm)' },
+                    { title: 'Lime Req', content: 'L = 74/100 [Temp Ca + 2Mg + ...]' },
+                    { title: 'Soda Req', content: 'S = 106/100 [Perm Ca + Perm Mg + ...]' },
+                    
+                    // Unit 4: Fuel
+                    { title: 'Dulong\'s Formula', content: 'HCV = 1/100 [8080C + 34500(H - O/8) + 2240S]' },
+                    { title: 'NCV/LCV', content: 'LCV = HCV - 0.09 × H × 587' },
+                    { title: 'Bomb Calorimeter', content: 'HCV = (W + w)(t₂ - t₁) / x' },
+                    
+                    // Unit 5: Spectroscopy
+                    { title: 'Beer-Lambert', content: 'A = εcl = log(I₀/I)' },
+                    { title: 'NMR Frequency', content: 'ν = (γ / 2π) B₀' },
+                    { title: 'Vibration Freq', content: 'ν = (1/2πc) √(k/μ) (Hooke\'s Law)' }
+                ],
+                modules: [
+                    { 
+                        name: 'Unit 1: Atomic & Molecular Structure', 
+                        topics: 'Schrodinger eq, VBT, MOT (H2, O2, N2), Band Theory, Crystal Field Theory, Magnetic properties.',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "Explain MOT for O2 molecule", type: "Theory", content: "Paramagnetic due to unpaired electrons in anti-bonding pi*." },
+                            { q: "Band Theory of Solids", type: "Theory", content: "Conductors, Semiconductors, Insulators based on gap." },
+                            { q: "Crystal Field Theory", type: "Theory", content: "Splitting of d-orbitals in ligand field." },
+                            { q: "Schrodinger Wave Eq significance", type: "Theory", content: "Wave function Psi and Energy." },
+                            { q: "Heisenberg Uncertainty", type: "Theory", content: "dx * dp >= h/4pi." },
+                            { q: "MOT for N2", type: "Derivation", content: "Triple bond, diamagnetic." },
+                            { q: "De-Broglie Hypothesis", type: "Theory", content: "Dual nature of matter." },
+                            { q: "Shapes of Orbitals (s,p,d)", type: "Theory", content: "Spherical, Dumbbell, Double Dumbbell." },
+                            { q: "Magnetic Properties (Para/Dia/Ferro)", type: "Theory", content: "Based on unpaired electrons." },
+                            { q: "Spectrochemical Series", type: "Theory", content: "Strong field vs Weak field ligands." }
+                        ]
+                    },
+                    { 
+                        name: 'Unit 2: Thermodynamic Functions', 
+                        topics: 'Entropy, Free Energy, Nernst Eq, Ellingham diagram, Acid/Base, Hess Law.',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "Derive Nernst Equation", type: "Derivation", content: "E = E0 - (RT/nF)lnQ." },
+                            { q: "Explain Entropy", type: "Theory", content: "Measure of disorder. dS = dq/T." },
+                            { q: "Gibbs Free Energy", type: "Theory", content: "G = H - TS. Criteria for spontaneity (dG < 0)." },
+                            { q: "Ellingham Diagram", type: "Theory", content: "Selection of reducing agent for metallurgy." },
+                            { q: "Hess Law", type: "Theory", content: "Constant heat summation." },
+                            { q: "First Law of Thermodynamics", type: "Theory", content: "Energy conservation. dQ = dU + dW." },
+                            { q: "Second Law of Thermodynamics", type: "Theory", content: "Entropy increases." },
+                            { q: "Concept of Chemical Potential", type: "Theory", content: "Partial molar free energy." },
+                            { q: "EMF of Cell", type: "Theory", content: "E_cathode - E_anode." },
+                            { q: "Free Energy and Equilibrium Constant", type: "Formula", content: "dG0 = -RT ln K." }
+                        ]
+                    },
+                    { 
+                        name: 'Unit 3: Water Chemistry & Corrosion', 
+                        topics: 'Hardness, Lime-Soda, Zeolite, RO, Corrosion mechanism/control.',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "EDTA Method", type: "Process", content: "Complexometric titration using EBT." },
+                            { q: "Zeolite Process", type: "Process", content: "Ion exchange Na+ for Ca2+." },
+                            { q: "Electrochemical Corrosion", type: "Theory", content: "Anode/Cathode formation. Rusting." },
+                            { q: "Lime-Soda Process", type: "Process", content: "Precipitation of hardness." },
+                            { q: "Reverse Osmosis", type: "Theory", content: "Desalination using membrane." },
+                            { q: "Pilling-Bedworth Rule", type: "Theory", content: "Oxide layer protective nature." },
+                            { q: "Sacrificial Anode Protection", type: "Process", content: "Connecting to more active metal (Zn)." },
+                            { q: "Boiler Troubles", type: "Theory", content: "Scale, Sludge, Priming, Foaming." },
+                            { q: "Alkalinity of Water", type: "Theory", content: "Due to OH, CO3, HCO3." },
+                            { q: "Ion Exchange Process", type: "Process", content: "Cation and Anion exchangers." }
+                        ]
+                    },
+                    { 
+                        name: 'Unit 4: Engineering Materials', 
+                        topics: 'Polymers, Polymerization types, Conducting/Biodegradable polymers, Fuel, Bomb Calorimeter, Lubricants.',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "Bakelite Preparation", type: "Reactions", content: "Phenol + Formaldehyde." },
+                            { q: "Bomb Calorimeter", type: "Process", content: "HCV determination." },
+                            { q: "Mechanism of Lubrication", type: "Theory", content: "Fluid film, Boundary." },
+                            { q: "Proximate Analysis", type: "Theory", content: "Moisture, Volatile, Ash, Carbon." },
+                            { q: "Vulcanization", type: "Theory", content: "Sulfur cross-links." },
+                            { q: "Addition vs Condensation Polymerization", type: "Theory", content: "No byproduct vs Small byproduct." },
+                            { q: "Nylon 6,6 Synthesis", type: "Reactions", content: "Adipic acid + Hexamethylene diamine." },
+                            { q: "Properties of Lubricants", type: "Theory", content: "Viscosity, Flash point, Cloud point." },
+                            { q: "Conducting Polymers", type: "Theory", content: "Polyacetylene, Polyaniline." },
+                            { q: "Biogas and Biofuel", type: "Theory", content: "Renewable energy sources." }
+                        ]
+                    },
+                    { 
+                        name: 'Unit 5: Spectroscopy & Organic', 
+                        topics: 'NMR, MRI, Electronic spectroscopy, Organic reactions, Drugs.',
+                        notesLink: '#',
+                        subjective: [
+                            { q: "Principle of NMR", type: "Theory", content: "Nuclear spin flip in B-field." },
+                            { q: "Beer-Lambert Law", type: "Derivation", content: "A = ecl." },
+                            { q: "Synthesis of Aspirin", type: "Reactions", content: "Salicylic acid + Acetic anhydride." },
+                            { q: "Diels-Alder Reaction", type: "Reactions", content: "Diene + Dienophile -> Cyclohexene." },
+                            { q: "UV Transitions", type: "Theory", content: "Sigma-Sigma*, n-pi*, etc." },
+                            { q: "Applications of MRI", type: "Theory", content: "Medical imaging using NMR." },
+                            { q: "Synthesis of Paracetamol", type: "Reactions", content: "p-aminophenol + acetic anhydride." },
+                            { q: "Selection Rules in Spectroscopy", type: "Theory", content: "Allowed vs Forbidden transitions." },
+                            { q: "Chemical Shift", type: "Theory", content: "Position of NMR signal." },
+                            { q: "Vibrational Spectroscopy (IR)", type: "Theory", content: "Dipole moment change." }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // --- Question Generators (The Engine for "Infinite" Content) ---
+        function getPracticeQuestion(subjectId, unitIndex) {
+            const subject = studyData[subjectId];
+            const module = subject.modules[unitIndex];
+            const topics = module.topics.split(', ');
+            const topic = topics[Math.floor(Math.random() * topics.length)];
+            
+            const templates = [
+                { type: "Theory", q: `Explain the concept of <b>${topic}</b> in detail.` },
+                { type: "Theory", q: `What are the applications and limitations of <b>${topic}</b>?` },
+                { type: "Derivation", q: `Derive the mathematical expression for <b>${topic}</b>.` },
+                { type: "Theory", q: `Write a short note on <b>${topic}</b>.` },
+                { type: "Theory", q: `Differentiate between <b>${topic}</b> and related concepts.` }
+            ];
+            
+            const template = templates[Math.floor(Math.random() * templates.length)];
+            // Filter derivations for non-derivable topics roughly
+            if (template.type === 'Derivation' && (topic.includes('Introduction') || topic.includes('Basics'))) {
+                return { type: "Theory", q: `Discuss the fundamental principles of <b>${topic}</b>.` }; 
+            }
+            return template;
+        }
+
+        // --- State Management ---
+        const state = {
+            currentView: 'home',
+            currentSubject: null,
+            currentUnitSubjective: 0, 
+            completedModules: JSON.parse(localStorage.getItem('btech_progress')) || {},
+        };
+
+        // --- UI Controller ---
+        const app = {
+            init: function() { 
+                this.renderHome(); 
+            },
+
+            saveProgress: function() {
+                localStorage.setItem('btech_progress', JSON.stringify(state.completedModules));
+                this.updateGlobalChart();
+            },
+
+            toggleModule: function(subjectId, moduleIndex) {
+                const key = `${subjectId}_${moduleIndex}`;
+                if (state.completedModules[key]) delete state.completedModules[key];
+                else state.completedModules[key] = true;
+                this.saveProgress();
+                this.renderSyllabusList(subjectId);
+            },
+
+            // --- Views ---
+            renderHome: function() {
+                state.currentView = 'home';
+                state.currentSubject = null;
+                const root = document.getElementById('app-root');
+                
+                let totalMods = 0;
+                let doneMods = 0;
+                Object.values(studyData).forEach(sub => { totalMods += sub.modules.length; });
+                doneMods = Object.keys(state.completedModules).length;
+                const percent = totalMods > 0 ? Math.round((doneMods / totalMods) * 100) : 0;
+
+                root.innerHTML = `
+                    <div class="animate-fade-in">
+                        <header class="mb-8 text-center md:text-left flex flex-col md:flex-row justify-between items-center">
+                            <div><h1 class="text-3xl font-bold text-white mb-2">Study Dashboard</h1><p class="text-gray-400">VMSB UTU Syllabus Tracker & Prep.</p></div>
+                            <div class="mt-4 md:mt-0 bg-gray-900 p-4 rounded-xl shadow-lg shadow-red-900/10 border border-gray-800 flex items-center space-x-4"><div><p class="text-sm text-gray-400 font-medium">Syllabus Covered</p><p class="text-2xl font-bold text-red-500">${percent}%</p></div><div class="w-16 h-16 relative"><canvas id="progressChart"></canvas></div></div>
+                        </header>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            ${Object.values(studyData).map(subject => `
+                                <div onclick="app.renderSubject('${subject.id}')" class="bg-gray-900 border border-gray-800 rounded-xl p-6 cursor-pointer card-hover transition-all-300">
+                                    <div class="flex items-start justify-between mb-4"><div class="w-12 h-12 rounded-full bg-${subject.color}-900/30 text-${subject.color}-400 flex items-center justify-center text-2xl">${subject.icon}</div><span class="text-xs font-semibold px-2 py-1 bg-gray-800 text-gray-300 rounded-full border border-gray-700">${subject.modules.length} Units</span></div>
+                                    <h3 class="text-xl font-bold text-white mb-2">${subject.title}</h3>
+                                    <p class="text-gray-400 text-sm mb-4 line-clamp-2">${subject.description}</p>
+                                    <div class="w-full bg-gray-800 rounded-full h-2"><div class="bg-red-600 h-2 rounded-full shadow-lg shadow-red-500/50" style="width: ${this.getSubjectProgress(subject.id)}%"></div></div>
+                                    <p class="text-xs text-gray-500 mt-2 text-right">${Math.round(this.getSubjectProgress(subject.id))}% Complete</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`;
+                this.renderGlobalChart(doneMods, totalMods - doneMods);
+            },
+
+            renderSubject: function(subjectId) {
+                state.currentView = subjectId;
+                state.currentSubject = subjectId;
+                state.currentUnitSubjective = 0;
+                const subject = studyData[subjectId];
+                const root = document.getElementById('app-root');
+
+                root.innerHTML = `
+                    <div class="animate-fade-in">
+                        <button onclick="app.renderHome()" class="mb-6 flex items-center text-sm text-gray-400 hover:text-red-500 transition-colors"><svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg> Back to Dashboard</button>
+                        <div class="bg-gray-900 rounded-2xl border border-gray-800 overflow-hidden mb-8">
+                            <div class="p-6 md:p-8 bg-gradient-to-r from-red-900/20 to-gray-900 border-b border-gray-800">
+                                <h1 class="text-3xl font-bold text-white flex items-center gap-3"><span class="text-4xl text-${subject.color}-400">${subject.icon}</span> ${subject.title}</h1>
+                                <p class="text-gray-400 mt-2">${subject.description}</p>
+                            </div>
+                            <div class="flex border-b border-gray-800 overflow-x-auto">
+                                <button onclick="app.switchTab('${subjectId}', 'syllabus')" id="tab-syllabus" class="px-6 py-4 text-sm font-semibold text-red-500 border-b-2 border-red-500 bg-gray-800/50">Syllabus</button>
+                                <button onclick="app.switchTab('${subjectId}', 'formulas')" id="tab-formulas" class="px-6 py-4 text-sm font-semibold text-gray-400 hover:text-gray-200">Formulas</button>
+                                <button onclick="app.switchTab('${subjectId}', 'subjective')" id="tab-subjective" class="px-6 py-4 text-sm font-semibold text-gray-400 hover:text-gray-200">Theory</button>
+                                <button onclick="app.switchTab('${subjectId}', 'notes')" id="tab-notes" class="px-6 py-4 text-sm font-semibold text-gray-400 hover:text-gray-200">Notes</button>
+                            </div>
+                            <div id="tab-content" class="p-6 md:p-8 bg-gray-900 min-h-[400px]"></div>
+                        </div>
+                    </div>`;
+                this.renderSyllabus(subjectId);
+            },
+
+            switchTab: function(subjectId, tabName) {
+                const subject = studyData[subjectId];
+                ['syllabus', 'formulas', 'subjective', 'notes'].forEach(t => {
+                    const btn = document.getElementById(`tab-${t}`);
+                    if (t === tabName) btn.className = `px-6 py-4 text-sm font-semibold text-red-500 border-b-2 border-red-500 bg-gray-800/50`;
+                    else btn.className = `px-6 py-4 text-sm font-semibold text-gray-400 hover:text-gray-200 hover:bg-gray-800/30`;
+                });
+                document.getElementById('tab-content').innerHTML = ''; 
+                if (tabName === 'syllabus') this.renderSyllabus(subjectId);
+                if (tabName === 'formulas') this.renderFormulas(subjectId);
+                if (tabName === 'subjective') this.renderSubjective(subjectId);
+                if (tabName === 'notes') this.renderNotes(subjectId);
+            },
+
+            renderSyllabus: function(subjectId) {
+                const subject = studyData[subjectId];
+                const container = document.getElementById('tab-content');
+                container.innerHTML = `
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="lg:col-span-2"><h3 class="text-lg font-bold text-gray-200 mb-4">Study Checklist (Units)</h3><div id="syllabus-list" class="space-y-3"></div></div>
+                        <div><h3 class="text-lg font-bold text-gray-200 mb-4">Progress</h3><div class="bg-gray-900 p-4 rounded-xl border border-gray-800"><div class="chart-container" style="height: 250px;"><canvas id="topicChart"></canvas></div></div></div>
+                    </div>`;
+                this.renderSyllabusList(subjectId);
+                setTimeout(() => {
+                    const ctx = document.getElementById('topicChart').getContext('2d');
+                    new Chart(ctx, { type: 'doughnut', data: { labels: subject.modules.map(m => m.name.split(':')[0]), datasets: [{ data: subject.modules.map(() => 1), backgroundColor: ['#ef4444', '#b91c1c', '#991b1b', '#7f1d1d', '#450a0a'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+                }, 100);
+            },
+
+            renderSyllabusList: function(subjectId) {
+                const subject = studyData[subjectId];
+                document.getElementById('syllabus-list').innerHTML = subject.modules.map((mod, idx) => {
+                    const isDone = state.completedModules[`${subjectId}_${idx}`];
+                    return `
+                        <div class="flex items-start p-4 bg-gray-800 rounded-lg border ${isDone ? 'border-red-900/50 bg-red-900/10' : 'border-gray-700'} transition-all hover:border-red-500/50">
+                            <input type="checkbox" ${isDone ? 'checked' : ''} onchange="app.toggleModule('${subjectId}', ${idx})" class="mt-1 w-5 h-5 cursor-pointer accent-red-600 bg-gray-700 border-gray-600 rounded">
+                            <div class="ml-4"><label class="block text-sm font-semibold text-gray-200 cursor-pointer ${isDone ? 'line-through text-gray-500' : ''}" onclick="app.toggleModule('${subjectId}', ${idx})">${mod.name}</label><p class="text-sm text-gray-400 mt-1">${mod.topics}</p></div>
+                        </div>`;
+                }).join('');
+            },
+
+            renderFormulas: function(subjectId) {
+                const subject = studyData[subjectId];
+                document.getElementById('tab-content').innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${subject.formulas.map(f => `<div class="bg-gray-800 p-5 rounded-xl border border-gray-700 shadow-sm formula-card border-red-500 hover:border-red-400 transition-colors"><h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">${f.title}</h4><div class="font-mono text-lg text-gray-200 bg-gray-900 p-3 rounded border border-gray-700 break-words">${f.content}</div></div>`).join('')}</div>`;
+            },
+
+            renderSubjective: function(subjectId) {
+                const subject = studyData[subjectId];
+                const activeModule = subject.modules[state.currentUnitSubjective];
+                let questions = activeModule.subjective || [];
+                const tabsHtml = subject.modules.map((mod, idx) => `<button onclick="app.setUnitSubjective(${idx})" class="px-4 py-2 text-xs rounded-lg font-medium transition-colors ${idx === state.currentUnitSubjective ? `bg-red-600 text-white shadow-lg shadow-red-900/50` : 'bg-gray-800 text-gray-400 border border-gray-700 hover:bg-gray-700'}">Unit ${idx+1}</button>`).join(' ');
+                
+                document.getElementById('tab-content').innerHTML = `
+                    <div class="max-w-4xl mx-auto">
+                        <div class="flex justify-between items-center mb-4"><h3 class="text-xl font-bold text-gray-200">${activeModule.name} - Theory Bank</h3></div>
+                        <div class="flex flex-wrap gap-2 mb-6">${tabsHtml}</div>
+                        <div class="mb-6 p-4 bg-gray-800 rounded-lg border border-gray-700 text-center">
+                            <p class="text-sm text-gray-400 mb-3">Practice makes perfect. Generate unlimited new theory questions for this unit based on the syllabus.</p>
+                            <button onclick="app.addGeneratedQuestion('${subjectId}')" class="px-6 py-2 bg-red-600 text-white font-bold rounded-lg hover:bg-red-700 transition shadow-lg shadow-red-900/50">Generate New Question</button>
+                        </div>
+                        <div class="mb-4">
+                            <input type="text" id="theorySearch" onkeyup="app.filterTheory()" placeholder="Search questions..." class="w-full p-3 bg-gray-800 text-white border border-gray-700 rounded-lg focus:outline-none focus:border-red-500 placeholder-gray-500">
+                        </div>
+                        <div id="theory-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
+                            ${questions.map(item => `<div class="theory-item bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-sm sub-q-card hover:border-red-500/30 transition-colors"><div class="flex items-center justify-between mb-3"><span class="text-xs font-bold px-2 py-1 rounded bg-red-900/30 text-red-400 uppercase border border-red-900/50">${item.type}</span></div><h4 class="text-lg font-bold text-gray-100 mb-3">${item.q}</h4><div class="text-sm text-gray-400 bg-gray-900 p-4 rounded-lg border border-gray-700 leading-relaxed sub-q-content custom-scrollbar">${item.content || "<i>Check textbook for detailed answer.</i>"}</div></div>`).join('')}
+                        </div>
+                    </div>`;
+            },
+
+            setUnitSubjective: function(unitIdx) { state.currentUnitSubjective = unitIdx; this.renderSubjective(state.currentSubject); },
+
+            renderNotes: function(subjectId) {
+                const subject = studyData[subjectId];
+                document.getElementById('tab-content').innerHTML = `
+                    <div class="max-w-4xl mx-auto animate-fade-in">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-bold text-gray-200">Unit-wise Class Notes</h3>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            ${subject.modules.map((mod, idx) => `
+                                <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-sm hover:border-red-500/50 transition-all card-hover group">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <div class="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-gray-400 font-bold border border-gray-600">${idx+1}</div>
+                                        <a href="${mod.notesLink || '#'}" target="_blank" class="text-xs font-semibold px-3 py-1 bg-red-900/30 text-red-400 rounded-full border border-red-900/50 hover:bg-red-600 hover:text-white transition-colors">Open Notes &rarr;</a>
+                                    </div>
+                                    <h4 class="text-lg font-bold text-white mb-2 group-hover:text-red-400 transition-colors">${mod.name}</h4>
+                                    <p class="text-sm text-gray-400 mb-4 h-10 line-clamp-2">${mod.topics}</p>
+                                    <div class="flex items-center text-xs text-gray-500">
+                                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                        PDF / Drive Link
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`;
+            },
+
+            addGeneratedQuestion: function(subjectId) {
+                const newQ = getPracticeQuestion(subjectId, state.currentUnitSubjective);
+                const grid = document.getElementById('theory-grid');
+                const div = document.createElement('div');
+                div.className = `theory-item bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-sm sub-q-card animate-fade-in hover:border-red-500/30`;
+                div.innerHTML = `<div class="flex items-center justify-between mb-3"><span class="text-xs font-bold px-2 py-1 rounded bg-gray-700 text-gray-300 uppercase border border-gray-600">Practice</span></div><h4 class="text-lg font-bold text-gray-100 mb-3">${newQ.q}</h4><div class="text-sm text-gray-500 italic">Self-study prompt generated from syllabus topics.</div>`;
+                grid.prepend(div);
+            },
+
+            filterTheory: function() {
+                const input = document.getElementById('theorySearch');
+                const filter = input.value.toUpperCase();
+                const list = document.getElementById("theory-grid");
+                const items = list.getElementsByClassName('theory-item');
+                for (let i = 0; i < items.length; i++) {
+                    const txtValue = items[i].textContent || items[i].innerText;
+                    if (txtValue.toUpperCase().indexOf(filter) > -1) items[i].style.display = "";
+                    else items[i].style.display = "none";
+                }
+            },
+
+            getSubjectProgress: function(subjectId) {
+                const total = studyData[subjectId].modules.length;
+                let done = 0;
+                for(let i=0; i<total; i++) if(state.completedModules[`${subjectId}_${i}`]) done++;
+                return (done / total) * 100;
+            },
+
+            renderGlobalChart: function(done, remaining) {
+                const ctx = document.getElementById('progressChart').getContext('2d');
+                new Chart(ctx, { type: 'doughnut', data: { labels: ['Done', 'Remaining'], datasets: [{ data: [done, remaining], backgroundColor: ['#dc2626', '#374151'], borderWidth: 0, cutout: '75%' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+            }
+        };
+
+        // --- Background Animation Logic ---
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+
+            // Background Canvas Animation
+            const canvas = document.getElementById('bg-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            const particleCount = 60; // Number of nodes
+            const connectionDistance = 150; // Distance to connect nodes
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.vx = (Math.random() - 0.5) * 0.5; // Slow velocity
+                    this.vy = (Math.random() - 0.5) * 0.5;
+                    this.size = Math.random() * 2 + 1;
+                    this.color = Math.random() > 0.5 ? '#ef4444' : '#6b7280'; // Red or Gray
+                }
+                update() {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    // Bounce off edges
+                    if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                    if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+                }
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.fill();
+                }
+            }
+
+            // Init Particles
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Update and Draw Particles
+                particles.forEach((p, index) => {
+                    p.update();
+                    p.draw();
+
+                    // Draw Connections
+                    for (let j = index + 1; j < particles.length; j++) {
+                        const p2 = particles[j];
+                        const dx = p.x - p2.x;
+                        const dy = p.y - p2.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < connectionDistance) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = `rgba(107, 114, 128, ${1 - dist / connectionDistance})`; // Fade line
+                            ctx.lineWidth = 0.5;
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.stroke();
+                        }
+                    }
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        });
+    </script>
+    <style>
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        /* Custom Scrollbar for inner content */
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #111827; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #ef4444; }
+    </style>
+</body>
+
+</html>
